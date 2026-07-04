@@ -43,6 +43,7 @@ with mlflow.start_run():
         registered_model_name="taxi_model"
 )
     print("logged in")
+    print('Thisis a good information')
 
 
 joblib.dump(model,'models/taxi_model.pkl')
