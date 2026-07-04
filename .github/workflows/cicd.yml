@@ -1,0 +1,65 @@
+name: CI-CD Pipeline  # it is actually the name of the pipeline
+
+# Runs on push, on a schedule (automated retraining), or manually
+# on tells that when should the pipeline run
+on:
+#push tell when pushed the code to github
+  push:
+  # in these particular branches like the main and master
+    branches: [ main, master ]
+  # then run automaticaly in these timies, minute, hour, day, month, weekday
+  schedule:
+    - cron: "0 3 * * 1"      # automated retraining: every Monday 3am UTC
+  # this allows the manuel execution inside github
+  workflow_dispatch:
+
+# work flow can have many jobs like 
+jobs:
+  pipeline: # job name
+    runs-on: ubuntu-latest # git creates a fresh virtual machine
+    permissions: # which all permissions are allowed
+      contents: read
+      packages: write
+
+    steps: # These are the instuctions
+      # --- get code ---
+      - name: Checkout
+        uses: actions/checkout@v4  # these download your repos to the runner
+
+      # --- python ---
+      - name: Set up Python
+        uses: actions/setup-python@v5 # install python
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # --- TRAINING ---
+      - name: Preprocess data
+        run: python src/preprocess.py
+
+      - name: Train model
+        run: python src/train.py
+
+      # --- MONITORING ---
+      - name: Monitor
+        run: python monitor.py
+
+      # --- DEPLOYMENT ---
+      - name: Build Docker image
+        run: docker build -t taxi-api .
+
+      - name: Log in to GHCR # it is actually github container registry
+        uses: docker/login-action@v3 # it stores the docker images in githib
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push image
+        run: |
+          IMAGE=ghcr.io/${{ github.repository }}
+          IMAGE=$(echo "$IMAGE" | tr '[:upper:]' '[:lower:]')
+          docker tag taxi-api $IMAGE:latest
+          docker push $IMAGE:latest
