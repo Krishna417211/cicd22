@@ -33,7 +33,7 @@ mlflow.set_experiment('taxi_experiment')
 
 
 with mlflow.start_run():
-    mlflow.log_param('max_depth', 5)
+    mlflow.log_param('max_depth', 6)
     mlflow.log_metric('r2_score',r2)
     mlflow.log_metric('mse', mse)
     mlflow.log_metric('mae', mae)
@@ -43,6 +43,7 @@ with mlflow.start_run():
         registered_model_name="taxi_model"
 )
     print("logged in")
+    print('Thisis a good information')
 
 
 joblib.dump(model,'models/taxi_model.pkl')
