@@ -33,7 +33,7 @@ mlflow.set_experiment('taxi_experiment')
 
 
 with mlflow.start_run():
-    mlflow.log_param('max_depth', 5)
+    mlflow.log_param('max_depth', 4)
     mlflow.log_metric('r2_score',r2)
     mlflow.log_metric('mse', mse)
     mlflow.log_metric('mae', mae)
